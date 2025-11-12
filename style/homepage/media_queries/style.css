@@ -1,0 +1,82 @@
+@media (max-width: 930px) {
+  /** start page 1  */
+  .page1 {
+    flex-wrap: wrap;
+  }
+
+  .item1 img {
+    max-width: 300px;
+  }
+
+  .item2 h1 {
+    font-size: 1.3rem;
+    text-align: center;
+  }
+  .item2 p {
+    font-size: 0.8rem;
+    text-align: center;
+  }
+  /** finish page 1  */
+  
+  /** start page 2 */
+  .page2 .item .item1 h2{
+    font-size: 1rem;
+  }
+  .page2 .item .item1 ul li{
+    font-size: 12px;
+  }
+  /** finish page 2 */
+}
+
+@media (max-width: 768px) {
+  html {
+    font-size: 80%;
+  }
+
+  /*? start navbar */
+  .judul img {
+    max-width: 35px;
+    border-radius: 50%;
+  }
+  /*? finish navbar */
+}
+
+@media (max-width: 633px) {
+  html {
+    font-size: 65%;
+  }
+  /*? start navbar */
+  .menu ul {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 7rem;
+    position: absolute;
+    top: 100%;
+    right: -100%;
+    background: rgb(154, 154, 154);
+    width: 15rem;
+    height: 100vh;
+    transition: 0.3s linear;
+  }
+  .menu ul.active {
+    right: 0;
+  }
+  .menu ul li a {
+    font-size: 2rem;
+  }
+
+  .hamburger-icons #hamburger_menu {
+    display: inline-block;
+  }
+  /*? finish navbar */
+}
+
+@media (max-width: 430px) {
+  /*? start navbar */
+  .judul h1 {
+    font-size: 1rem;
+  }
+  /*? finish navbar */
+}

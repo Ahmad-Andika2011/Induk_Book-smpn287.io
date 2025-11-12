@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Siswa</title>
+    <link
+      rel="icon"
+      type="image/x-icon"
+      href="../img/school/logo_sekolah.png"
+    />
+    <link rel="stylesheet" href="style.css">
+    <style>
+      /* Gaya dasar tambahan */
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #333;
+        color: white;
+        padding: 20px;
+      }
+      .container {
+        max-width: 900px;
+        margin: 30px auto;
+        background-color: #555;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+      }
+
+      /* Gaya Baru untuk meletakkan Judul dan Search Bar berdampingan */
+      .header-container {
+        display: flex; /* Mengaktifkan flexbox */
+        justify-content: space-between; /* Memisahkan Judul dan Search Input */
+        align-items: center; /* Mengatur vertikal di tengah */
+        margin-bottom: 20px;
+      }
+      .header-container h2 {
+        margin: 0; /* Hapus margin default h2 */
+        color: #ddd;
+      }
+      #searchInput {
+        padding: 8px;
+        width: 200px; /* Lebar kotak pencarian */
+        border-radius: 4px;
+        border: 1px solid #777;
+        background-color: #666;
+        color: white;
+      }
+
+      @media (max-width: 764px) {
+        #searchInput{
+          width: 150px;
+        }
+      }
+      /* Akhir Gaya Baru */
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      th,
+      td {
+        border: 1px solid #777;
+        padding: 10px;
+        text-align: left;
+      }
+      th {
+        background-color: #444;
+        color: #fff;
+      }
+      tr:nth-child(even) {
+        background-color: #666;
+      }
+      tr:hover {
+        background-color: #777;
+      }
+      .admin-controls {
+        margin-bottom: 20px;
+        padding: 15px;
+        border: 1px solid #777;
+        border-radius: 4px;
+      }
+      /* Style untuk form tambah siswa agar sejajar */
+      #tambahSiswaForm {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      #tambahSiswaForm input,
+      #tambahSiswaForm button {
+        padding: 8px;
+        border-radius: 4px;
+        border: none;
+      }
+      .button {
+        padding: 5px 10px;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        color: white;
+        margin: 0 2px;
+      }
+      .edit-btn {
+        background-color: blue;
+      }
+      .hapus-btn {
+        background-color: red;
+      }
+      .logout-btn,
+      .back-btn {
+        background-color: #6c757d;
+        float: right;
+        margin-left: 5px;
+      }
+      /* Modal Style */
+      #editModal {
+        display: none;
+        position: fixed;
+        z-index: 10;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.4);
+      }
+      .modal-content {
+        background-color: #444;
+        margin: 15% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%;
+        max-width: 400px;
+        border-radius: 8px;
+      }
+      .modal-content label,
+      .modal-content input {
+        display: block;
+        margin-bottom: 10px;
+        width: 90%;
+      }
+      .modal-content input[type="text"] {
+        padding: 8px;
+        border-radius: 4px;
+        border: 1px solid #777;
+        background-color: #666;
+        color: white;
+      }
+      .modal-content button {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        color: white;
+        margin-right: 10px;
+      }
+      .modal-content button[type="submit"] {
+        background-color: green;
+      }
+      .modal-content button[type="button"] {
+        background-color: #6c757d;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <button class="logout-btn" onclick="window.location.href='/logout'">
+        Logout
+      </button>
+      <button class="back-btn" onclick="window.history.back()">Back</button>
+
+      <div class="header-container">
+        <h2>Data Siswa</h2>
+        <input
+          type="text"
+          id="searchInput"
+          class="searchInput"
+          placeholder="Cari Nama Siswa..."
+          oninput="loadSiswa()"
+        />
+      </div>
+      <div id="statusAdmin"></div>
+
+      <div id="adminPanel" style="display: none" class="admin-controls">
+        <h3>Tambah Siswa Baru</h3>
+        <form id="tambahSiswaForm">
+          <input type="text" id="inputNama" placeholder="Nama Siswa" required />
+          <input type="text" id="inputKelas" placeholder="Kelas" />
+          <input type="text" id="inputNIS" placeholder="NIS" />
+          <input type="text" id="inputNISN" placeholder="NISN" />
+          <button
+            type="submit"
+            id="tambahSiswaBtn"
+            style="background-color: green"
+          >
+            Tambah Siswa
+          </button>
+        </form>
+      </div>
+
+      <h3>Daftar Siswa</h3>
+
+      <table id="siswaTable" class="siswaTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nama</th>
+            <th>Kelas</th>
+            <th>NIS</th>
+            <th>NISN</th>
+            <th>Info</th>
+            <th id="aksiHeader">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="siswaListBody"></tbody>
+      </table>
+
+      <div
+        id="viewerMessage"
+        style="text-align: center; margin-top: 20px"
+      ></div>
+    </div>
+
+    <div id="editModal" style="display: none" class="modal">
+      <div class="modal-content">
+        <h3>Edit Data Siswa</h3>
+        <form id="editForm">
+          <input type="hidden" id="editIdSiswa" />
+          <label for="editNama">Nama:</label>
+          <input type="text" id="editNama" required />
+          <label for="editKelas">Kelas:</label>
+          <input type="text" id="editKelas" />
+          <label for="editKelas">NIS:</label>
+          <input type="text" id="editNIS" />
+          <label for="editKelas">NISN:</label>
+          <input type="text" id="editNISN" />
+          <br />
+          <button type="submit">Simpan Perubahan</button>
+          <button
+            type="button"
+            onclick="document.getElementById('editModal').style.display='none'"
+          >
+            Batal
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      let isAdmin = false;
+
+      document.addEventListener("DOMContentLoaded", () => {
+        checkStatus();
+        loadSiswa();
+
+        const formTambah = document.getElementById("tambahSiswaForm");
+        formTambah.addEventListener("submit", tambahSiswa);
+
+        const formEdit = document.getElementById("editForm");
+        formEdit.addEventListener("submit", updateSiswa);
+      });
+
+      async function checkStatus() {
+        try {
+          const res = await fetch("/api/status");
+          const status = await res.json();
+
+          const statusDiv = document.getElementById("statusAdmin");
+          const adminPanel = document.getElementById("adminPanel");
+          const viewerMessage = document.getElementById("viewerMessage");
+
+          if (status.loggedIn && status.role === "admin") {
+            isAdmin = true;
+            statusDiv.textContent = `Anda login sebagai Admin (${status.username}).`;
+            adminPanel.style.display = "block";
+            viewerMessage.style.display = "none";
+            document.getElementById("aksiHeader").textContent = "Aksi (Admin)";
+          } else {
+            isAdmin = false;
+            statusDiv.textContent = ``;
+            adminPanel.style.display = "none";
+            viewerMessage.textContent =
+              "Anda dapat melihat data ini sebagai Viewer.";
+            document.getElementById("aksiHeader").textContent = "Aksi";
+          }
+          loadSiswa(); // Panggil loadSiswa lagi untuk menyesuaikan kolom Aksi
+        } catch (error) {
+          console.error("Gagal cek status login:", error);
+        }
+      }
+
+      async function loadSiswa() {
+        const siswaListBody = document.getElementById("siswaListBody");
+        siswaListBody.innerHTML =
+          '<tr><td colspan="5" style="text-align: center;">Memuat data...</td></tr>';
+
+        // --- FITUR SEARCH: Ambil nilai search dari input field ---
+        const searchInput = document.getElementById("searchInput");
+        // Pastikan searchInput ada sebelum mencoba mengakses nilainya
+        const searchTerm = searchInput ? searchInput.value : "";
+        // Tambahkan query parameter 'search' ke URL API
+        const url = `/api/siswa?search=${encodeURIComponent(searchTerm)}`;
+        // --------------------------------------------------------
+
+        try {
+          const res = await fetch(url); // Menggunakan URL yang sudah dimodifikasi
+          const siswaList = await res.json();
+
+          siswaListBody.innerHTML = "";
+
+          if (!res.ok) {
+            siswaListBody.innerHTML = `<tr><td colspan="5" style="color: red; text-align: center;">Gagal mengambil data: ${
+              siswaList.message || "Server Error"
+            }</td></tr>`;
+            return;
+          }
+
+          if (siswaList.length === 0) {
+            const message = searchTerm
+              ? `Tidak ditemukan siswa dengan nama "${searchTerm}".`
+              : `Belum ada data siswa.`;
+            siswaListBody.innerHTML = `<tr><td colspan="5" style="text-align: center;">${message}</td></tr>`;
+            return;
+          }
+
+          let no = 1;
+
+          siswaList.forEach((siswa) => {
+            const row = siswaListBody.insertRow();
+
+            // 1. Kolom ID (Nomor Urut Tampilan)
+            row.insertCell().textContent = no;
+
+            // 2. Kolom Nama dan Kelas
+            row.insertCell().textContent = siswa.nama;
+            row.insertCell().textContent = siswa.kelas;
+            row.insertCell().textContent = siswa.NIS;
+            row.insertCell().textContent = siswa.NISN;
+
+            // 3. Kolom Info (Link ke data_lengkap.html)
+            const infoCell = row.insertCell();
+            const lengkapLink = document.createElement("a");
+            lengkapLink.textContent = siswa.Lengkap || "info lengkap";
+            lengkapLink.href = `/data_lengkap.html?id=${siswa.id}`;
+            infoCell.appendChild(lengkapLink);
+
+            // 4. Kolom Aksi
+            const aksiCell = row.insertCell();
+
+            if (isAdmin) {
+              const editBtn = document.createElement("button");
+              editBtn.textContent = "Edit";
+              editBtn.classList.add("button", "edit-btn");
+              editBtn.onclick = () => showEditModal(siswa);
+              aksiCell.appendChild(editBtn);
+
+              // Tombol Hapus: Mengirim ID dan NAMA SISWA
+              const hapusBtn = document.createElement("button");
+              hapusBtn.textContent = "Hapus";
+              hapusBtn.classList.add("button", "hapus-btn");
+              // Saat tombol Hapus diklik, kita akan meminta konfirmasi dengan nama siswa
+              hapusBtn.onclick = () => deleteSiswa(siswa.id, siswa.nama);
+              aksiCell.appendChild(hapusBtn);
+            } else {
+              aksiCell.textContent = "Tidak Ada Aksi";
+            }
+
+            no++;
+          });
+        } catch (error) {
+          console.error("Error memuat data siswa:", error);
+          siswaListBody.innerHTML = `<tr><td colspan="5" style="color: red; text-align: center;">Gagal koneksi ke server API.</td></tr>`;
+        }
+      }
+
+      async function tambahSiswa(e) {
+        e.preventDefault();
+        if (!isAdmin) return;
+
+        const nama = document.getElementById("inputNama").value;
+        const kelas = document.getElementById("inputKelas").value;
+        const NIS = document.getElementById("inputNIS").value;
+        const NISN = document.getElementById("inputNISN").value;
+
+        if (!nama.trim()) {
+          alert("Nama Siswa wajib diisi.");
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/siswa", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nama, kelas, NIS, NISN }),
+          });
+
+          const result = await res.json();
+          alert(result.message);
+
+          if (res.ok) {
+            document.getElementById("tambahSiswaForm").reset();
+            loadSiswa();
+          }
+        } catch (error) {
+          alert("Gagal koneksi ke server untuk menambah data.");
+        }
+      }
+
+      function showEditModal(siswa) {
+        document.getElementById("editIdSiswa").value = siswa.id;
+        document.getElementById("editNama").value = siswa.nama;
+        document.getElementById("editKelas").value = siswa.kelas;
+        document.getElementById("editNIS").value = siswa.NIS;
+        document.getElementById("editNISN").value = siswa.NISN;
+        document.getElementById("editModal").style.display = "block";
+      }
+
+      async function updateSiswa(e) {
+        e.preventDefault();
+        if (!isAdmin) return;
+
+        const id = document.getElementById("editIdSiswa").value;
+        const nama = document.getElementById("editNama").value;
+        const kelas = document.getElementById("editKelas").value;
+        const NIS = document.getElementById("editNIS").value;
+        const NISN = document.getElementById("editNISN").value;
+
+        if (!nama.trim()) {
+          alert("Nama Siswa wajib diisi saat Edit.");
+          return;
+        }
+
+        try {
+          const res = await fetch(`/api/siswa/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nama, kelas, NIS, NISN }),
+          });
+
+          const result = await res.json();
+          alert(result.message);
+
+          if (res.ok) {
+            document.getElementById("editModal").style.display = "none";
+            loadSiswa();
+          }
+        } catch (error) {
+          alert("Gagal koneksi ke server untuk mengupdate data.");
+        }
+      }
+
+      async function deleteSiswa(id, nama) {
+        if (!isAdmin) return;
+
+        // Konfirmasi menggunakan nama siswa
+        if (
+          confirm(
+            `Apakah Anda yakin ingin menghapus data siswa bernama: ${nama}?`
+          )
+        ) {
+          try {
+            const res = await fetch(`/api/siswa/${id}`, { method: "DELETE" });
+            const result = await res.json();
+
+            alert(result.message);
+
+            if (res.ok) {
+              loadSiswa();
+            }
+          } catch (error) {
+            alert("Gagal koneksi ke server untuk menghapus data.");
+          }
+        }
+      }
+    </script>
+  </body>
+</html>

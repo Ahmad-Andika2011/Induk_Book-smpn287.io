@@ -1,0 +1,33 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+  list-style-type: none;
+}
+
+body {
+  background-color: rgb(78, 78, 78);
+  font-family: sans-serif;
+}
+
+/*? media queries */
+@media(max-width: 764px){
+  *, html{
+    font-size: 89%;
+  }
+
+  .searchInput{
+    width: 150px;
+  }
+
+  #tambahSiswaForm{
+    flex-wrap: wrap;
+  }
+}
+
+@media(max-width: 415px){
+  *, html{
+    font-size: 80%;
+  }
+}
